@@ -1,6 +1,6 @@
 /* SMC Auto Analyzer - service worker (r57)
    Naikkan VERSION setiap deploy supaya cache lama dibuang dan index.html baru langsung dipakai. */
-const VERSION = 'smc-hybrid-1';
+const VERSION = 'smc-hybrid-2';
 const SHELL = ['./', 'index.html', 'manifest.json', 'favicon.ico', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

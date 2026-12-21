@@ -248,7 +248,8 @@ function route(req, res) {
       res.end(gz ? PAGE.gz : PAGE.raw);
     });
   }
-  if (p === '/favicon.ico') { res.writeHead(204); return res.end(); }
+  const IKON = { '/favicon.ico': 'image/x-icon', '/icon-192.png': 'image/png', '/icon-512.png': 'image/png', '/icon-512-maskable.png': 'image/png', '/manifest.json': 'application/manifest+json' };
+  if (IKON[p]) return fs.readFile(path.join(__dirname, p.slice(1)), (e, buf) => { if (e) { res.writeHead(204); return res.end(); } res.writeHead(200, { 'Content-Type': IKON[p] }); res.end(buf); });
 
   if (!oc.ok) return json(res, 401, { ok: false, err: 'origin ditolak (' + oc.o + '): tambahkan ke ALLOW_ORIGINS di bridge, atau buka aplikasi dari alamat bridge' });
 
