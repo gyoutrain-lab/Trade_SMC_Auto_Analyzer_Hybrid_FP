@@ -1417,7 +1417,8 @@ const big=c.slice(Math.max(0,n-3),n).some(k=>d*(k.o-k.c)>=1.5*a),run=n>3&&d*(c[n
 const prior=inside&&near?touch-1:touch;
 return{broken:broken>=0,touch:Math.max(0,prior),imp:imp,near:near}}
 let lastSym="";
-function tick(){try{
+function allOB(){try{const R=S.scan||[];let el=$("#fgAll");if(!el){const h=$("#fgO");if(!h)return;el=document.createElement("div");el.id="fgAll";el.className="vd";h.after(el)}const tf=(($("#scStyle")||{}).value)||"";const L=[];R.forEach(r=>{const c=S.D&&S.D[r.sym],A=r.A;if(!c||c.length<30||!A)return;const sg=r.sg,px=c[c.length-1].c,a=A.atr[c.length-1];let o=sg&&sg.ob;if(!o)o=A.obs.slice(-10).filter(x=>Math.abs(px-(x.top+x.bot)/2)<=3*a).pop();if(!o||!c[o.idx])return;const j=judge(o,c,A);if(j.broken||j.touch>0||j.imp)return;const sup=[!!(sg&&sg.ob===o&&sg.dir===o.dir&&sg.entry!=null),!!(sg&&sg.dir===o.dir&&sg.score>=4),r.h!=null&&r.h!==-o.dir,j.near],n=sup.filter(Boolean).length;L.push({sym:r.sym,side:o.dir>0?"BUY":"SELL",n,ok:n===4&&!window.__FOMC_BLOCK,score:(sg&&sg.score)||0,o,t:c[o.idx].t})});L.sort((x,y)=>y.ok-x.ok||y.n-x.n||y.score-x.score);el.innerHTML="<b>OB segar · semua simbol scanner "+tf+" ("+R.length+" diperiksa)</b><small>"+(L.length?L.slice(0,8).map(x=>(x.ok?"✅ ":"… ")+x.sym+" "+x.side+" · syarat "+x.n+"/4 · skor "+x.score+" · zona "+fmt(x.o.bot,x.sym)+"–"+fmt(x.o.top,x.sym)).join("<br>"):R.length?"Belum ada OB segar":"Tekan Scan dulu")+"</small>";const v=L.filter(x=>x.ok);if(v.length){const key="all|"+tf+"|"+v.map(x=>x.sym+x.side+x.t).sort().join(",");once(key,"✅ OB VALID "+tf+": "+v.slice(0,5).map(x=>x.sym+" "+x.side+" (skor "+x.score+")").join(" · "))}}catch(e){__elog(e)}}
+function tick(){allOB();try{
 const p=phase(),sym=S.sym||"",tf=$("#tf").value,fx=$("#fgF"),ox=$("#fgO");
 window.__FOMC_BLOCK=p.id==="pre"||p.id==="wait";
 if(sym!==lastSym){lastSym=sym}
@@ -1444,8 +1445,8 @@ const sup=[["Sinyal SMC searah, ada entry",!!(sg&&sg.ob===o&&sg.dir===o.dir&&sg.
 const bad=[j.touch>0&&"sudah disentuh "+j.touch+"×",j.imp&&"impulse lawan kuat"].filter(Boolean),ok=!j.broken&&!bad.length&&sup.every(x=>x[1]);
 const state=j.broken?["dn","❌ BATAL: candle tutup menembus zona"]:bad.length?["warn","⚠ LEMAH: "+bad.join(", ")]:ok?["up","✅ OB VALID "+side]:["","OB segar, menunggu konfirmasi"];
 ox.className="vd "+state[0];ox.innerHTML=state[1]+"<small>"+sym+" "+tf+" · zona "+o.bot.toFixed(2)+"–"+o.top.toFixed(2)+(S.htfTrend==null?" · HTF tidak tersedia":"")+"<br>"+sup.map(x=>(x[1]?"✓ ":"✗ ")+x[0]).join(" · ")+"</small>";
-if(ok)once("o|"+id+"|ok","✅ OB VALID "+side+" "+sym+" "+tf+" (segar, didukung sinyal)");
-else if(!j.broken&&bad.length&&j.near)once("o|"+sym+"|"+tf+"|weak|"+Math.floor(Date.now()/144e5),"⚠ OB "+sym+" "+tf+" lemah: "+bad.join(", "))
+if(ok&&!(S.scan||[]).length)once("o|"+id+"|ok","✅ OB VALID "+side+" "+sym+" "+tf+" (segar, didukung sinyal)");
+
 }catch(e){__elog(e)}}
 window.__OBG={judge:judge,tick:tick,phase:phase};setTimeout(tick,500);setInterval(tick,2e3)})();
 </script>
