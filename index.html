@@ -1621,5 +1621,110 @@ var n=0,iv=setInterval(function(){if(mount()||++n>60)clearInterval(iv)},500);set
 ["sym","tf"].forEach(function(i){q(i)&&q(i).addEventListener("change",function(){setTimeout(render,800)})});
 })();
 </script>
+<!-- Satu Layar: lapisan tampilan saja. Hapus blok ini untuk kembali 100% ke versi asli. -->
+<style id="ck-css">
+#ckBar{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#0d131f;border-bottom:1px solid #26324a;position:sticky;top:0;z-index:60;overflow-x:auto;white-space:nowrap;font-size:12px;flex-wrap:wrap}
+#ckBar button{min-height:30px;padding:3px 10px;border-radius:5px;background:transparent;border:1px solid #2b3752;color:#8995ad;font-size:12px;flex:0 0 auto}
+#ckBar button[aria-pressed=true]{background:#1d2a45;border-color:#5b86d6;color:#e8eefb}
+#ckBar .sep{width:1px;height:20px;background:#2b3752;flex:0 0 auto}
+#ckStat{margin-left:auto;padding:3px 10px;border-left:3px solid #f5b942;color:#e8eefb;font-weight:600;max-width:420px;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+.ck-x{display:none}
+@media screen{
+html.ck-on:not(.ck-head) body>:is(header,#trust,#upRib,#sysBar,#tm,#fvStrip,#qn){display:none!important}
+html.ck-on:not(.ck-float) :is(#dock,#ceB,#jbB,#lfB,#oneT,#ppHealth,#viewSel){display:none!important}
+html.ck-on body>footer{display:none}
+/* thumbnail Footprint: tampilkan chart saja; kontrol muncul saat diperbesar */
+html.ck-on main #fpeCard.ck-tile:not(.ck-max)>:not(h3,.ck-x,.fpe-wrap){display:none!important}
+html.ck-on main #fpeCard.ck-tile:not(.ck-max)>.fpe-wrap{height:calc(100% - 46px)!important;min-height:0!important;zoom:1}
+html.ck-on main{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-rows:var(--ckh,360px);grid-auto-flow:row dense;gap:8px!important;padding:8px!important;max-width:none!important}
+html.ck-on main>:is(section,aside){display:contents!important}
+html.ck-on main>:is(section,aside)>:not(.ck-tile):not(#_):not(#_){display:none!important}
+html.ck-on main .ck-tile:not(#_):not(#_){display:block!important;position:relative;grid-column:span 3;grid-row:span 1;margin:0!important;min-width:0;min-height:0;height:100%;overflow:auto!important;border-radius:6px!important}
+html.ck-on main .ck-tile.card>:not(h3,.ck-x){zoom:.85}
+html.ck-on main .ck-tile>h3{position:sticky;top:-12px;z-index:4;background:#111827;margin-top:-12px!important;padding:10px 34px 8px 0!important;font-size:11.5px!important}
+html.ck-on main .ck-tile.chartbox:not(#_):not(#_){grid-column:span 6;grid-row:span 2;display:flex!important;flex-direction:column;overflow:hidden!important}
+html.ck-on main .chartbox>:not(#spWrap,.chartwrap,.ck-x){flex:0 0 auto;max-height:84px;overflow:auto}
+html.ck-on main .chartbox>:is(#spWrap,.chartwrap){flex:1 1 0!important;min-height:220px!important;height:auto!important}
+html.ck-on main .chartbox #spWrap>*{min-height:0!important}
+html.ck-on main .chartbox #spWrap #spChart{height:100%!important;display:flex;flex-direction:column}
+html.ck-on main .chartbox #spWrap .chartwrap{flex:1 1 0!important;height:auto!important;min-height:0!important}
+/* di thumbnail hanya Sinkron Final, penjaga entry dan chart; detail lain muncul saat diperbesar */
+html.ck-on:not(.ck-layers) main .chartbox:not(.ck-max)>:not(#spWrap,.chartwrap,.ck-x,#dmB,#entryGuard){display:none!important}
+html.ck-on:not(.ck-layers) main .chartbox:not(.ck-max)>:is(.layers,.legend){display:none!important}
+html.ck-on main .chartbox.ck-max{overflow:auto!important}
+html.ck-on main .chartbox.ck-max>:is(#spWrap,.chartwrap){flex:0 0 78vh!important}
+html.ck-on .ck-x{display:block;position:sticky;float:right;top:0;z-index:8;min-height:26px;height:26px;width:30px;padding:0;margin:0 0 -26px;background:#1d2a45;border:1px solid #3b4a6b;color:#e8eefb;border-radius:4px;cursor:pointer}
+html.ck-on main .chartbox>.ck-x{position:absolute;right:6px;top:6px;margin:0}
+html.ck-on main .ck-tile.ck-max{position:fixed!important;inset:8px!important;height:auto!important;z-index:250;background:#0f1522!important;box-shadow:0 0 0 100vmax rgba(3,6,12,.82)}
+html.ck-on main .ck-tile.ck-max>:not(h3,.ck-x){zoom:1}
+@media(max-width:1100px){html.ck-on main .ck-tile{grid-column:span 6}html.ck-on main .ck-tile.chartbox{grid-column:span 12}}
+@media(max-width:600px){html.ck-on main{grid-auto-rows:260px}html.ck-on main .ck-tile.chartbox{grid-row:span 2}}
+}
+/* v2: tampilan profesional */
+#ckBar{background:#0e1420;scrollbar-width:none;touch-action:manipulation}
+#ckBar button{font-weight:600}
+#ckBar button:focus-visible,.ck-x:focus-visible{outline:2px solid #8fb4ff;outline-offset:1px}
+#ckStat{font-variant-numeric:tabular-nums}
+#ckStat[data-l=bad]{border-color:#ef5350}#ckStat[data-l=ok]{border-color:#26a69a}
+@media screen{
+html.ck-on main .ck-tile{border:1px solid #27324a!important;box-shadow:none}
+html.ck-on main .ck-tile>h3{letter-spacing:.3px!important;text-transform:none!important;color:#dbe3f2!important;border-bottom:1px solid #27324a}
+}
+/* HP Android: satu panel = satu layar, pilih lewat bar bawah */
+@media screen and (max-width:700px){
+html.ck-on #ckBar{position:fixed;top:auto;bottom:0;left:0;right:0;flex-wrap:nowrap;z-index:240;border-top:1px solid #27324a;border-bottom:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+html.ck-on #ckBar button{min-height:48px;padding:0 14px;font-size:13px}
+html.ck-on #ckBar button.ck-now{background:#2f5fb3;border-color:#8fb4ff;color:#fff}
+html.ck-on #ckStat{position:fixed;left:0;right:0;bottom:calc(61px + env(safe-area-inset-bottom));max-width:none;background:#0e1420;font-size:11px;padding:4px 10px}
+html.ck-on:not(.ck-head) :is(#mbar){display:none!important}
+html.ck-on body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+html.ck-on main{display:block!important;padding:6px!important}
+html.ck-on main .ck-tile:not(.ck-cur):not(#_):not(#_){display:none!important}
+html.ck-on main .ck-tile.ck-cur:not(.ck-max){height:var(--ckm,70vh)!important}
+html.ck-on main .ck-tile.card>:not(h3,.ck-x){zoom:1}
+html.ck-on #qb{position:fixed!important;top:auto!important;left:0!important;right:0!important;bottom:calc(86px + env(safe-area-inset-bottom))!important;z-index:239;overflow-x:auto;flex-wrap:nowrap!important;margin:0!important;background:#0e1420;padding:4px 8px!important;transform:none!important}
+html.ck-on body{padding-bottom:calc(86px + var(--ckq,54px) + env(safe-area-inset-bottom))}
+html.ck-on main .chartbox:not(.ck-max) #zctl>:not(#fsBtn,#zRst){display:none!important}
+html.ck-on main .chartbox:not(.ck-max) #zctl{top:44px!important;right:66px!important}
+html.ck-on main .ck-x{width:44px;height:44px;margin-bottom:-44px}
+html.ck-on main .chartbox>.ck-x{margin:0}
+}
+@media print{#ckBar,.ck-x{display:none!important}}
+</style>
+<script id="ck-js">(function(){"use strict";
+var D=document,R=D.documentElement,KEY="ckView1";
+var P=[["chart","Chart",null,1],["fp","Footprint","Footprint Chart",1],["guide","Entry Guide","Entry Guide ·",1],["sig","Signal","Trade Signal",1],["ver","Verifikasi","SMC Verification",1],["jr","Journey","Signal Journey",0],["scan","Screener","SMC Screener",0],["crt","CRT","CRT ·",0],["bb","Bollinger","Bollinger ×",0],["zone","Zones","Active Zones",0],["str","Structure","Market Structure",0],["size","Position Size","Position Size",0],["exit","Exit","Exit Manager",0],["demo","Demo","Akun Demo",0],["metal","Metals","Metals Desk",0],["fvg","Alert FVG","Alert FVG",0],["inst","Alert Institusi","Alert Institusi",0]];
+var PH=matchMedia("(max-width:700px)");
+var S={on:true,cur:"chart",head:false,layers:false,float:false,p:{}};
+try{var o=JSON.parse(localStorage.getItem(KEY));if(o){for(var k in o)S[k]=o[k]}}catch(e){}
+P.forEach(function(x){if(!(x[0] in S.p))S.p[x[0]]=!!x[3]});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function find(x){if(!x[2])return D.querySelector("main .chartbox");var h=D.querySelectorAll("main .card>h3");for(var i=0;i<h.length;i++)if(h[i].textContent.trim().indexOf(x[2])===0)return h[i].parentNode;return null}
+var bar=D.createElement("nav");bar.id="ckBar";bar.setAttribute("aria-label","Tampilan satu layar");
+function btn(label,get,set){var b=D.createElement("button");b.type="button";b.textContent=label;b.ckGet=get;b.onclick=function(){set(!get());save();apply()};bar.appendChild(b);return b}
+function sep(){var s=D.createElement("span");s.className="sep";bar.appendChild(s)}
+btn("▦ Satu Layar",function(){return S.on},function(v){S.on=v});sep();
+P.forEach(function(x){var b=btn(x[1],function(){return S.p[x[0]]},function(v){S.p[x[0]]=v;S.on=true});b.setAttribute("data-k",x[0]);
+/* di HP: ketuk = tampilkan panel itu */
+var flip=b.onclick;b.onclick=function(){if(!PH.matches||!S.on)return flip();close();S.p[x[0]]=true;S.cur=x[0];save();apply();scrollTo(0,0)}});sep();
+[["head","Header"],["layers","Layer chart"],["float","Tombol cepat"]].forEach(function(t){btn(t[1],function(){return S[t[0]]},function(v){S[t[0]]=v})});
+var st=D.createElement("span");st.id="ckStat";bar.appendChild(st);
+function shut(){var m=D.querySelector(".ck-max");if(m){m.classList.remove("ck-max");resize()}}
+/* tombol Back Android menutup panel yang diperbesar */
+function close(){if(history.state&&history.state.ck)history.back();shut()}
+addEventListener("popstate",shut);
+function resize(){setTimeout(function(){dispatchEvent(new Event("resize"))},60)}
+function mark(){var changed=false;P.forEach(function(x){var el=find(x);if(!el)return;var want=S.p[x[0]];if(el.classList.contains("ck-tile")!==want){el.classList.toggle("ck-tile",want);changed=true}
+if(want&&!el.querySelector(":scope>.ck-x")){var b=D.createElement("button");b.type="button";b.className="ck-x";b.textContent="⤢";b.title="Perbesar / kecilkan (Esc)";b.setAttribute("aria-label","Perbesar "+x[1]);b.onclick=function(e){e.stopPropagation();var was=el.classList.contains("ck-max");if(was)close();else{shut();el.classList.add("ck-max");try{history.pushState({ck:1},"")}catch(err){}}resize()};el.insertBefore(b,el.firstChild)}});P.forEach(function(x){var el=find(x),now=S.cur===x[0];if(el&&el.classList.contains("ck-cur")!==now){el.classList.toggle("ck-cur",now);changed=true}
+var b=bar.querySelector("[data-k="+x[0]+"]");if(b)b.classList.toggle("ck-now",now&&S.on)});return changed}
+function fit(){R.style.setProperty("--ckq",((D.getElementById("qb")||{}).offsetHeight||0)+"px");var m=D.querySelector("main");if(!m)return;var top=m.getBoundingClientRect().top+scrollY;R.style.setProperty("--ckh",Math.max(250,Math.floor((innerHeight-top-24)/2))+"px");R.style.setProperty("--ckm",Math.max(360,Math.floor(innerHeight-top-((D.getElementById("qb")||{}).offsetHeight||0)-98))+"px")}
+function apply(){R.classList.toggle("ck-on",S.on);R.classList.toggle("ck-head",S.head);R.classList.toggle("ck-layers",S.layers);R.classList.toggle("ck-float",S.float);
+[].forEach.call(bar.querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",!!b.ckGet())});if(!S.on)close();mark();fit();resize()}
+/* status mutu data tetap terlihat walau header disembunyikan */
+function tick(){var t=D.getElementById("trust"),s=t?[].map.call(t.children,function(c){return c.innerText.replace(/\s+/g," ").trim()}).filter(Boolean).join(" | "):"";if(st.textContent!==s){st.textContent=s;st.title=s;st.setAttribute("data-l",/TIDAK LAYAK|NO LIVE/i.test(s)?"bad":/TERBATAS|PAPER/i.test(s)?"warn":"ok")}if(mark())resize();if(S.on)fit();setTimeout(tick,1500)}
+addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+function init(){var m=D.querySelector("main");if(!m)return;D.body.insertBefore(bar,D.body.firstChild);apply();tick()}
+setTimeout(init,900);
+})();</script>
 </body>
 </html>
