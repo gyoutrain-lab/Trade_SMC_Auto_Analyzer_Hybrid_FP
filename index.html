@@ -1683,8 +1683,8 @@ html.ck-on:not(.ck-head) body>:is(header,#trust,#upRib,#sysBar,#tm,#fvStrip,#qn)
 html.ck-on:not(.ck-float) :is(#dock,#ceB,#jbB,#lfB,#oneT,#ppHealth,#viewSel){display:none!important}
 html.ck-on body>footer{display:none}
 /* thumbnail Footprint: tampilkan chart saja; kontrol muncul saat diperbesar */
-html.ck-on main #fpeCard.ck-tile:not(.ck-max)>:not(h3,.ck-x,.fpe-wrap){display:none!important}
-html.ck-on main #fpeCard.ck-tile:not(.ck-max)>.fpe-wrap{height:calc(100% - 46px)!important;min-height:0!important;zoom:1}
+@media(min-width:901px){html.ck-on main #fpeCard.ck-tile:not(.ck-max)>:not(h3,.ck-x,.fpe-wrap){display:none!important}}
+@media(min-width:901px){html.ck-on main #fpeCard.ck-tile:not(.ck-max)>.fpe-wrap{height:calc(100% - 46px)!important;min-height:0!important;zoom:1}}
 html.ck-on main{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-rows:var(--ckh,360px);grid-auto-flow:row dense;gap:8px!important;padding:8px!important;max-width:none!important}
 html.ck-on main>:is(section,aside){display:contents!important}
 html.ck-on main>:is(section,aside)>:not(.ck-tile):not(#_):not(#_){display:none!important}
@@ -1811,6 +1811,16 @@ body{font-variant-numeric:tabular-nums}main .card{box-shadow:none;border:1px sol
 #pf td{cursor:pointer}#pf tr:hover>*{background:var(--panel2)}#pf .h{background:#233457;box-shadow:inset 1px 0 var(--acc),inset -1px 0 var(--acc)}
 #pf .u{color:var(--up)}#pf .n{color:var(--dn)}#pf .a{color:var(--warn)}#pf .chips span{display:inline-block;margin:0 6px 6px 0;padding:3px 8px;border:1px solid var(--line);border-radius:6px;font-size:11px}
 </style>
+<style id="pf-mobile">
+#pfJ{display:none}
+@media(max-width:900px){
+#pfJ{display:block;width:100%;min-height:44px;margin:0 0 8px}
+html body main #fpeCard .fpe-wrap{height:52vh!important;min-height:300px!important}
+#pf,#df{max-width:100%;box-sizing:border-box;scroll-margin-top:48px}
+#pf{padding:8px}#pf td{white-space:normal;min-width:62px}#pf th,#pf tr:hover>th{text-transform:none}#pf table{min-width:0;font-size:11px}#pf th,#pf td{padding:8px 6px}#pf th:first-child{white-space:normal;min-width:84px;max-width:96px}
+#pf .w,#df canvas{-webkit-overflow-scrolling:touch}
+}
+</style>
 <script id="pro-flow">(function(){"use strict";
 const T={"1m":6e4,"5m":3e5,"15m":9e5,"1h":36e5,"4h":144e5,"1d":864e5},HI={"1m":"5m","5m":"15m","15m":"1h","1h":"4h","4h":"1d"},TH=.12,q=i=>document.getElementById(i);
 let pin=null,hov=null,sent={},box;
@@ -1841,18 +1851,18 @@ function alertIt(s,tf,a){const g=gate(s,tf,a),k=g.k;if(!g.dir||Date.now()-(k.t+k
 notify((g.dir>0?"BUY ":"SELL ")+s+" "+tf+" · flow "+hm(k.t+k.w)+" · delta "+pc(k.sh)+(k.proxy?" · INDIKASI (volume proxy)":""));return g}
 function mark(){const t=hov||pin;box.querySelectorAll("[data-c]").forEach(e=>e.classList.toggle("h",+e.dataset.c===t))}
 function tick(){try{const s=sym(),tf=(q("tf")&&T[q("tf").value])?q("tf").value:"5m",a=bars(s,tf),g=a.length?alertIt(s,tf,a):null;
-if(!box){const h=q("fpeCard");if(!h)return;box=document.createElement("section");box.id="pf";h.appendChild(box);
-box.addEventListener("mouseover",e=>{const c=e.target.closest("[data-c]");hov=c?+c.dataset.c:null;mark()});box.addEventListener("mouseleave",()=>{hov=null;mark()});
+if(!box){const h=q("fpeCard");if(!h)return;box=document.createElement("section");box.id="pf";h.appendChild(box);const J=document.createElement("button");J.type="button";J.id="pfJ";J.textContent="Detail order flow";J.onclick=()=>box.scrollIntoView({block:"start"});h.insertBefore(J,h.querySelector(".fpe-wrap")||box);
+box.addEventListener("pointerover",e=>{if(e.pointerType!=="mouse")return;const c=e.target.closest("[data-c]");hov=c?+c.dataset.c:null;mark()});box.addEventListener("mouseleave",()=>{hov=null;mark()});
 box.addEventListener("click",e=>{const c=e.target.closest("[data-c]");if(c){pin=pin===+c.dataset.c?null:+c.dataset.c;mark()}})}
 if(!box.offsetParent)return;if(!a.length){box.innerHTML='<h4>Matriks Order Flow</h4><div class="s">Menunggu transaksi '+s.replace(/[<>&]/g,"")+'. Muat riwayat di Delta Flow.</div>';return}
 const c=a.slice(-5),row=(n,fn,cl)=>"<tr><th>"+n+"</th>"+c.map(k=>'<td data-c="'+k.t+'" class="'+(cl?cl(k):"")+'">'+fn(k)+"</td>").join("")+"</tr>",sc=v=>v>0?"u":v<0?"n":"";
-box.innerHTML="<h4>Matriks Order Flow "+tf+" · "+s.replace(/[<>&]/g,"")+'</h4><div class="s">'+(a.slice(-5).some(k=>k.proxy)?"Volume proxy (tick), hanya indikasi.":"Transaksi bursa, bukan volume broker Anda.")+" Jam mengikuti perangkat.</div>"+
+const ow=box.querySelector(".w"),sx=ow?ow.scrollLeft:1e4;box.innerHTML="<h4>Matriks Order Flow "+tf+" · "+s.replace(/[<>&]/g,"")+'</h4><div class="s">'+(a.slice(-5).some(k=>k.proxy)?"Volume proxy (tick), hanya indikasi.":"Transaksi bursa, bukan volume broker Anda.")+" Jam mengikuti perangkat.</div>"+
 '<div class="chips">'+["1m","5m","15m","1h","4h"].map(x=>{const k=bars(s,x).pop();return k?'<span class="'+NM[k.code][1]+'">'+x+" "+pc(k.sh)+" "+NM[k.code][0]+"</span>":""}).join("")+'</div><div class="w"><table>'+
 row("Candle",k=>hm(k.t)+"–"+hm(k.t+k.w)+(k.live?" (berjalan)":""))+
 row("Agresor beli (kena ask)",k=>f(k.buy))+row("Agresor jual (kena bid)",k=>f(k.sell))+row("Delta",k=>f(k.d),k=>sc(k.d))+row("Porsi beli / jual",k=>k.v?Math.round(k.buy/k.v*100)+" / "+Math.round(k.sell/k.v*100)+"%":"–")+row("Volume",k=>f(k.v))+
 row("Gerak candle",k=>f(k.c-k.o),k=>sc(k.c-k.o))+row("Delta muncul pukul",k=>k.at&&Math.abs(k.sh)>=TH?hm(k.at):"–")+row("Kelengkapan data",k=>Math.round(k.cov*100)+"%")+
 row("Pembacaan",k=>NM[k.code][0]+(k.live?" (sementara)":""),k=>NM[k.code][1])+"</table></div>"+
-'<div class="s"><b>Alert:</b> '+g.why+".<br><b>Frekuensi historis candle berikutnya searah:</b> naik "+hit(a,"U")+" · turun "+hit(a,"D")+".<br>Data transaksi tidak menunjukkan identitas institusi. Serapan (volume besar, harga tertahan) hanya jejak kemungkinan order besar.</div>";mark()}catch(e){window.__elog&&__elog(e)}}
+'<div class="s"><b>Alert:</b> '+g.why+".<br><b>Frekuensi historis candle berikutnya searah:</b> naik "+hit(a,"U")+" · turun "+hit(a,"D")+".<br>Data transaksi tidak menunjukkan identitas institusi. Serapan (volume besar, harga tertahan) hanya jejak kemungkinan order besar.</div>";box.querySelector(".w").scrollLeft=sx;mark()}catch(e){window.__elog&&__elog(e)}}
 setInterval(tick,2000)})();</script>
 </body>
 </html>
