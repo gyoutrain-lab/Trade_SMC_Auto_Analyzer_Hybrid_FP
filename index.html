@@ -2169,5 +2169,47 @@ const off=()=>{h=null;tip.style.display="none";draw()};
 cv.addEventListener("pointermove",move);cv.addEventListener("pointerdown",move);cv.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")off()});document.addEventListener("pointerdown",e=>{if(e.target!==cv&&h!=null)off()},true);
 const o=window.draw,w=function(){const r=o.apply(this,arguments);try{const C=window.__CY;if(h!=null&&C&&h>=C.start&&h<C.end){ctx.save();ctx.fillStyle="rgba(245,185,66,.18)";ctx.fillRect(C.ml+(h-C.start)*C.bw,C.mt,Math.max(2,C.bw),C.ph);ctx.restore()}}catch(e){__elog(e)}return r};w.__fpe=o.__fpe;window.draw=w})();
 </script>
+<script id="vpx-confirm">
+(function(){"use strict";const $=s=>document.querySelector(s),N=40,WIN={"1m":240,"5m":144,"15m":96,"1h":72,"4h":60,"1d":60};let R=null,last="";
+const tfv=()=>$("#tf").value,p=v=>esc(String(fmt(v,S.sym)));
+function prof(c,e,w){const a=c.slice(Math.max(0,e-w+1),e+1),lo=Math.min(...a.map(k=>k.l)),hi=Math.max(...a.map(k=>k.h)),st=(hi-lo)/N;if(!(st>0))return null;const V=Array(N).fill(0),T=Array(N).fill(0),real=a.some(k=>k.v>0);
+a.forEach(k=>{const i=Math.min(N-1,Math.floor((k.l-lo)/st)),j=Math.min(N-1,Math.floor((k.h-lo)/st));for(let b=i;b<=j;b++){V[b]+=(real?k.v||0:1)/(j-i+1);T[b]++}});
+const max=a=>a.indexOf(Math.max(...a)),poc=max(V),tot=V.reduce((s,x)=>s+x,0);let l=poc,h=poc,sum=V[poc];while(sum<.7*tot&&(l>0||h<N-1)){const u=h<N-1?V[h+1]:-1,d=l>0?V[l-1]:-1;sum+=u>=d?V[++h]:V[--l]}
+const pk=[];V.forEach((x,i)=>{if(x>=.55*V[poc]&&x>=(V[i-1]||0)&&x>=(V[i+1]||0))pk.push(i)});const dbl=pk.some(i=>Math.abs(i-poc)>8&&Math.min(...V.slice(Math.min(i,poc),Math.max(i,poc)+1))<.5*V[i]),pos=(poc+.5)/N;
+const shape=dbl?"Double":V[poc]/(tot/N)<1.8?"Thin":pos>.62?"P":pos<.38?"b":"D",px=i=>lo+(i+.5)*st;
+return{poc:px(poc),vah:lo+(h+1)*st,val:lo+l*st,shape:shape,dpoc:Math.abs(max(T)-poc)<=1,real:real}}
+function vwap(c,e,w){const day=t=>Math.floor(t/864e5),intra=TFMS[tfv()]<36e5;let pv=0,v=0;for(let i=e;i>=0&&(intra?day(c[i].t)===day(c[e].t):i>e-w);i--){const k=c[i],q=k.v>0?k.v:1;pv+=(k.h+k.l+k.c)/3*q;v+=q}return pv/v}
+const est=k=>(k.v>0?k.v:1)*(k.c-k.o)/((k.h-k.l)||1);
+/* satu aturan dipakai untuk sinyal live DAN uji historis */
+function setup(c,e,atr,trend,dl){const w=WIN[tfv()]||72,P=prof(c,e-1,w),a=atr[e];if(!P||!(a>0))return null;const k=c[e],q=c[e-1],vw=vwap(c,e,w);
+for(const d of[1,-1]){const edge=d>0?P.val:P.vah,brk=d>0?P.vah:P.val;let type=null,sl;
+if(d*((d>0?k.l:k.h)-edge)<=.2*a&&d*(k.c-edge)>0&&d*(k.c-k.o)>0){type="Penolakan di "+(d>0?"VAL":"VAH");sl=(d>0?Math.min(k.l,edge):Math.max(k.h,edge))-d*.3*a}
+else if(d*(k.c-brk)>0&&d*(q.c-brk)>0&&d*(c[e-2].c-brk)<=0){type="Penerimaan di luar "+(d>0?"VAH":"VAL");sl=brk-d*.5*a}
+if(!type)continue;const entry=k.c,r=Math.abs(entry-sl);if(r>3*a||r<=0)continue;
+const tg=[vw,P.poc,brk].filter(x=>d*(x-entry)>=1.5*r).sort((x,y)=>d*(x-y))[0],tp=type[2]==="n"&&type[4]==="l"?tg:entry+d*1.5*r;if(tp==null)continue;
+const sh=P.shape,ctx=sh==="P"?(d>0&&trend===1?15:d<0&&trend===-1?10:0):sh==="b"?(d<0&&trend===-1?15:d>0&&trend===1?10:0):sh==="D"?(type[2]==="n"&&type[4]==="l"?15:5):10;
+const parts=[["Reaksi level",30],["Delta 3 candle",d*dl>0?25:0],["Sisi VWAP",d*(entry-vw)>0?15:0],["Bentuk "+sh+" + konteks",ctx],["Struktur",trend===d?15:trend?0:7]];
+return{d:d,type:type,entry:entry,sl:sl,tp:tp,r:r,rr:Math.abs(tp-entry)/r,score:parts.reduce((s,x)=>s+x[1],0),parts:parts}}return null}
+function test(c,atr){let w=0,l=0,busy=0;const n=c.length-2;for(let e=Math.max(60,n-600);e<n;e++){if(e<busy)continue;const tr=c[e].c>c[e-20].c?1:-1,s=setup(c,e,atr,tr,est(c[e])+est(c[e-1])+est(c[e-2]));if(!s||s.score<60)continue;
+for(let j=e+1;j<=Math.min(n,e+20);j++){const k=c[j];if(s.d*((s.d>0?k.l:k.h)-s.sl)<=0){l++;busy=j;break}if(s.d*((s.d>0?k.h:k.l)-s.tp)>=0){w++;busy=j;break}}}return{w:w,n:w+l}}
+function calc(){const c=S.candles;if(S.demo||S.noData||!S.A||!c||c.length<80)return null;const n=c.length-2,sym=S.sym,tf=tfv(),w=WIN[tf]||72;let K=null;try{const F=window.FPE&&window.FPE.analyze(sym);if(F)K=F.M.K}catch(e){}
+let real=!!K,dl=0;for(let i=n-2;i<=n;i++){const x=K&&K.find(z=>z.t===c[i].t);if(x&&!x.est&&x.dl!=null)dl+=x.dl;else{real=false;dl+=est(c[i])}}
+const P=prof(c,n,w),s=setup(c,n,S.A.atr,S.A.trend,dl),T=test(c,S.A.atr),clash=[];
+if(s){const sg=S.sig,o=window.OFP&&window.OFP.get(),h=window.OFH&&window.OFH.get();if(sg&&sg.entry!=null&&sg.dir&&sg.dir!==s.d)clash.push("Trade Signal");if(o&&o.sym===String(sym).toUpperCase()&&o.tf===tf&&o.main.cls&&o.main.d!==s.d)clash.push("Rencana Footprint");if(h&&h.s&&h.sym===String(sym).toUpperCase()&&h.tf===tf&&h.s.d!==s.d)clash.push("Jejak Entry")}
+const rate=T.n>=30?T.w/T.n:null,bad=rate!=null&&s&&rate<=1/(1+s.rr);
+let risk=!s||clash.length||bad||s.score<60?0:s.score>=75?1:.5;if(!real||rate==null)risk=Math.min(risk,.5);risk=Math.min(risk,+$("#risk").value||1);
+let lot=null;const q=qOf(sym,s?s.entry:c[n].c);if(risk&&q){lot=Math.floor((+$("#bal").value||0)*risk/100/(s.r*csA(sym)*q)*100+1e-9)/100}
+return{sym:sym,tf:tf,t:c[n].t,P:P,vw:vwap(c,n,w),s:s,real:real,dl:dl,T:T,clash:clash,risk:risk,lot:lot,bad:bad,q:q}}
+function html(){const m=R,h="<b>Volume Profile · VWAP · Order Flow</b><br>";if(!m||!m.P)return h+"Menunggu data live. Tidak ada sinyal.";const s=m.s,P=m.P;
+let o=h+"Bentuk <b>"+P.shape+"</b> · POC "+p(P.poc)+(P.dpoc?" (ganda: tanda seimbang, bukan titik balik)":"")+"<br>VAH "+p(P.vah)+" · VAL "+p(P.val)+" · VWAP "+p(m.vw)+"<br>Volume "+(P.real?"dari feed":"tidak tersedia (proksi candle)")+" · delta "+(m.real?"order flow":"ESTIMASI")+"<br>";
+if(!s)o+="<b>TUNGGU.</b> Beli hanya bila candle "+m.tf+" menolak "+p(P.val)+" atau 2 close di atas "+p(P.vah)+". Jual bila menolak "+p(P.vah)+" atau 2 close di bawah "+p(P.val)+".";
+else o+="<b style='color:"+(m.risk?(s.d>0?"#2dd4a7":"#ff5d73"):"#8b95ad")+"'>"+(m.risk?"KONFIRMASI ":"DITAHAN ")+(s.d>0?"BUY":"SELL")+" · kekuatan bukti "+s.score+"/100</b><br>"+s.type+"<br>Entry "+p(s.entry)+" · SL "+p(s.sl)+" · TP "+p(s.tp)+" ("+s.rr.toFixed(1)+"R)<br>"+s.parts.map(x=>x[0]+" "+x[1]).join(" · ")+"<br>"+(m.risk?"Risiko maks "+m.risk+"% · "+(!m.q?"lot: isi kurs konversi dulu":m.lot>=.01?"lot "+m.lot.toFixed(2):"JANGAN: lot 0.01 melebihi batas risiko"):"Alasan: "+(m.clash.length?"berlawanan dengan "+m.clash.join(", "):m.bad?"uji historis di bawah titik impas":"bukti kurang dari 60 atau risiko 0"));
+return o+"<br><small>Uji aturan ini di candle termuat (delta estimasi, sebelum spread): "+m.T.w+"/"+m.T.n+" capai TP dalam 20 candle"+(m.T.n<30?", sampel terlalu kecil":" ("+Math.round(m.T.w/m.T.n*100)+"%)")+". Bukan kepastian arah.</small>"}
+function render(){try{const at=$("#sigCard");if(!at)return;let el=$("#vpx");if(!el){el=document.createElement("div");el.id="vpx";el.style.cssText="margin:0 0 10px;padding:10px 12px;border:1px solid #2b3b5e;border-radius:10px;font-size:12px;line-height:1.55";at.before(el)}
+R=calc();el.innerHTML=html();el.style.opacity=R&&R.s&&!R.risk?".65":"1";const m=R;if(m&&m.risk&&(m.q&&m.lot>=.01)){const key=m.sym+m.tf+m.t+m.s.d;if(key!==last&&Date.now()-m.t<2.5*TFMS[m.tf]){last=key;const msg=(m.s.d>0?"BUY ":"SELL ")+m.sym+" "+m.tf+" · "+m.s.type+" · skor "+m.s.score+" · SL "+fmt(m.s.sl,m.sym)+" · TP "+fmt(m.s.tp,m.sym);
+try{if(window.Notification&&Notification.permission==="granted")new Notification("Volume Profile",{body:msg})}catch(e){}const d=document.createElement("div");d.textContent="🔔 "+msg;d.style.cssText="position:fixed;left:8px;right:8px;top:8px;margin:auto;max-width:520px;z-index:2147481001;background:#111a2b;color:#fff;border:2px solid "+(m.s.d>0?"#2dd4a7":"#ff5d73")+";border-radius:10px;padding:10px";d.onclick=()=>d.remove();document.body.append(d);setTimeout(()=>d.remove(),15000)}}}catch(e){__elog(e)}}
+const o=window.draw,w=function(){const r=o.apply(this,arguments);try{const C=window.__CY,m=R;if(C&&m&&m.P&&!S.noData&&m.sym===S.sym&&m.tf===tfv()){ctx.save();ctx.font="700 10px system-ui,sans-serif";ctx.textAlign="left";ctx.setLineDash([2,3]);[["vpPOC",m.P.poc,"#f5b942"],["vpVAH",m.P.vah,"#8b95ad"],["vpVAL",m.P.val,"#8b95ad"],["VWAP",m.vw,"#5aa9ff"]].forEach(l=>{const y=C.mt+(C.mx-l[1])/(C.mx-C.mn)*C.ph;if(y<C.mt||y>C.mt+C.ph)return;ctx.strokeStyle=ctx.fillStyle=l[2];ctx.beginPath();ctx.moveTo(C.ml,y);ctx.lineTo(C.R,y);ctx.stroke();ctx.fillText(l[0],C.ml+(C.R-C.ml)*.5,y-3)});ctx.restore()}}catch(e){__elog(e)}return r};w.__fpe=o.__fpe;window.draw=w;
+window.VPX={get:()=>R,render:render};setInterval(()=>{if(!document.hidden)render()},4000);setTimeout(render,2000)})();
+</script>
 </body>
 </html>
